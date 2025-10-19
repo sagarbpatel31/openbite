@@ -29,11 +29,17 @@ Open-source AI nutrition app that helps you track your nutrition by analyzing fo
 - **Nutrition Database**: Comprehensive food nutrition data
 - **Accurate Calculations**: Precise macro and micronutrient information
 
+### 🔐 **Auth0**
+- **Authentication**: Secure user authentication and authorization
+- **User Management**: Profile management and session handling
+- **Social Login**: Support for multiple authentication providers
+
 ## Tech Stack
 
 - **Frontend**: Next.js 14, TypeScript, Tailwind CSS, shadcn/ui
 - **Backend**: Node.js, Express, TypeScript, Zod validation
 - **Database**: Supabase (PostgreSQL + Storage + RLS)
+- **Authentication**: Auth0 for secure user management
 - **AI Vision**: Google Gemini Vision API
 - **Nutrition Data**: USDA FoodData Central API
 - **Charts**: Recharts with interactive visualizations
@@ -47,6 +53,7 @@ Open-source AI nutrition app that helps you track your nutrition by analyzing fo
 - Node.js 18+
 - npm or yarn
 - Supabase account
+- Auth0 account
 - Google Cloud account (for Gemini API)
 - USDA FoodData Central API key (free)
 
@@ -72,6 +79,7 @@ cp api/.env.example api/.env
 
 4. **Configure services:** (see detailed setup below)
    - Create Supabase project and database
+   - Set up Auth0 application
    - Get Google Gemini API key
    - Get USDA API key
 
@@ -102,13 +110,20 @@ The app will be available at:
    - Then copy and run `database/seed.sql`
 4. Enable Row Level Security (RLS) if not automatically enabled
 
-#### 2. Google Gemini API
+#### 2. Auth0 Setup
+
+1. Create a new application at [auth0.com](https://auth0.com)
+2. Choose "Single Page Application" type
+3. Configure allowed callback URLs and origins
+4. Get your Domain, Client ID, and Client Secret
+
+#### 3. Google Gemini API
 
 1. Go to [Google AI Studio](https://makersuite.google.com/app/apikey)
 2. Create a new API key
 3. Enable the Generative AI API
 
-#### 3. USDA FoodData Central API
+#### 4. USDA FoodData Central API
 
 1. Go to [FDC API](https://fdc.nal.usda.gov/api-guide.html)
 2. Sign up for a free API key
@@ -121,6 +136,8 @@ The app will be available at:
 NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 NEXT_PUBLIC_API_URL=http://localhost:3001
+NEXT_PUBLIC_AUTH0_DOMAIN=your-auth0-domain
+NEXT_PUBLIC_AUTH0_CLIENT_ID=your-auth0-client-id
 ```
 
 ### Backend (.env)
@@ -129,6 +146,8 @@ NODE_ENV=development
 PORT=3001
 SUPABASE_URL=your-supabase-url
 SUPABASE_SERVICE_KEY=your-supabase-service-key
+AUTH0_DOMAIN=your-auth0-domain
+AUTH0_CLIENT_SECRET=your-auth0-client-secret
 GEMINI_API_KEY=your-gemini-api-key
 USDA_API_KEY=your-usda-api-key
 ```
