@@ -1,0 +1,29 @@
+{
+  "name": "openbite",
+  "version": "1.0.0",
+  "description": "Open-source AI nutrition app",
+  "private": true,
+  "workspaces": [
+    "web",
+    "api"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup.js",
+    "test-services": "node scripts/test-services.js",
+    "dev": "concurrently \"npm run dev:web\" \"npm run dev:api\"",
+    "dev:web": "npm run dev --workspace=web",
+    "dev:api": "npm run dev --workspace=api",
+    "build": "npm run build --workspace=web && npm run build --workspace=api",
+    "build:web": "npm run build --workspace=web",
+    "build:api": "npm run build --workspace=api",
+    "lint": "npm run lint --workspace=web",
+    "type-check": "npm run type-check --workspace=web && npm run type-check --workspace=api",
+    "postinstall": "echo '🚀 OpenBite setup complete! Run: npm run setup'"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
