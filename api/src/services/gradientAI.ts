@@ -98,23 +98,62 @@ Format as JSON: {"text": "recommendation", "deltas": {"calories": 0, "protein": 
       fiber: number;
     };
   }): SmartTweak {
-    // Smart rule-based recommendations based on meal analysis
-    const { totals } = mealData;
+    const { foods, totals } = mealData;
 
-    if (totals.protein < 20) {
+    // Get the food names to understand context
+    const foodNames = foods.map(f => f.name.toLowerCase()).join(' ');
+
+    // Context-aware recommendations based on actual foods consumed
+
+    // Desserts and sweet treats
+    if (this.isDessert(foodNames)) {
       return {
-        text: '💪 Consider adding more protein to support muscle health and satiety. Try adding Greek yogurt, eggs, or lean meat.',
+        text: '🍰 Enjoying a sweet treat! Consider balancing with fiber-rich fruits like berries or a handful of nuts for sustained energy.',
+        deltas: { calories: 60, protein: 3, carbs: 8, fat: 2 }
+      };
+    }
+
+    // High-calorie desserts (ice cream, cake, etc.)
+    if (this.isHighCalorieDessert(foodNames)) {
+      return {
+        text: '🌟 Indulging today! Balance this treat by adding some fresh fruit or having a lighter, protein-rich meal later.',
+        deltas: { calories: 40, protein: 5, carbs: 6, fat: 1 }
+      };
+    }
+
+    // Breakfast foods
+    if (this.isBreakfastFood(foodNames)) {
+      return {
+        text: '🌅 Great breakfast choice! Consider adding some berries or a glass of orange juice for extra vitamins.',
+        deltas: { calories: 60, protein: 1, carbs: 15, fat: 0 }
+      };
+    }
+
+    // Fried or processed foods
+    if (this.isProcessedFood(foodNames)) {
+      return {
+        text: '🥬 Balance this meal with some leafy greens or colorful vegetables to boost your micronutrient intake!',
+        deltas: { calories: 25, protein: 2, carbs: 5, fat: 0 }
+      };
+    }
+
+    // Low protein meals
+    if (totals.protein < 15) {
+      return {
+        text: '💪 Consider adding some protein like Greek yogurt, eggs, or lean meat to help you feel more satisfied.',
         deltas: { calories: 100, protein: 20, carbs: 2, fat: 2 }
       };
     }
 
+    // Low fiber meals
     if (totals.fiber < 5) {
       return {
-        text: '🌾 Boost your fiber intake for better digestion! Add some berries, beans, or whole grains to your meal.',
+        text: '🌾 Boost your fiber intake for better digestion! Add some berries, beans, or whole grains to your next meal.',
         deltas: { calories: 50, protein: 2, carbs: 12, fat: 0 }
       };
     }
 
+    // High calorie meals
     if (totals.calories > 800) {
       return {
         text: '🥗 This is a hearty meal! Consider adding more vegetables to increase nutrients while managing calories.',
@@ -122,10 +161,31 @@ Format as JSON: {"text": "recommendation", "deltas": {"calories": 0, "protein": 
       };
     }
 
+    // Default balanced suggestion
     return {
-      text: '✨ Great balanced meal! You could enhance it with a small portion of nuts for healthy fats and extra nutrition.',
+      text: '✨ Nice balanced meal! You could enhance it with a small portion of nuts for healthy fats and extra nutrition.',
       deltas: { calories: 80, protein: 3, carbs: 2, fat: 7 }
     };
+  }
+
+  private isDessert(foodNames: string): boolean {
+    const dessertKeywords = ['ice cream', 'cake', 'cookie', 'brownie', 'donut', 'pastry', 'muffin', 'pie', 'cheesecake', 'chocolate', 'candy', 'sweet'];
+    return dessertKeywords.some(keyword => foodNames.includes(keyword));
+  }
+
+  private isHighCalorieDessert(foodNames: string): boolean {
+    const highCalDesserts = ['ice cream', 'cheesecake', 'chocolate cake', 'brownie', 'donut', 'croissant'];
+    return highCalDesserts.some(keyword => foodNames.includes(keyword));
+  }
+
+  private isBreakfastFood(foodNames: string): boolean {
+    const breakfastKeywords = ['toast', 'pancake', 'waffle', 'cereal', 'oatmeal', 'bagel', 'breakfast', 'french toast'];
+    return breakfastKeywords.some(keyword => foodNames.includes(keyword));
+  }
+
+  private isProcessedFood(foodNames: string): boolean {
+    const processedKeywords = ['pizza', 'burger', 'fries', 'chips', 'hot dog', 'sandwich', 'fried', 'taco'];
+    return processedKeywords.some(keyword => foodNames.includes(keyword));
   }
 
   async generateMealPlan(requirements: {

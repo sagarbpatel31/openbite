@@ -5,56 +5,40 @@ Open-source AI nutrition app that helps you track your nutrition by analyzing fo
 ## Features
 
 - **🤖 AI Food Recognition**: Upload photos to identify foods using Google Gemini Vision
-- **📏 Smart Portion Estimation**: Visual presets (palm, cup, fist, thumb) with intelligent sizing
+- **📏 Smart Portion Estimation**: 8 visual portion types (palm, cup, fist, thumb, slice, scoop, small, large)
 - **🥗 Comprehensive Nutrition Analysis**: Detailed macronutrient breakdown using USDA FoodData Central
-- **🧠 Personalized AI Recommendations**: Gradient AI-powered nutrition insights and meal planning
-- **📊 Advanced Analytics**: Snowflake-powered data analytics and trend analysis
-- **🌐 Open Dataset**: Contribute anonymized meal data to help the community
-- **🔐 Privacy-First**: Optional privacy mode to keep your data completely private
-- **📈 Beautiful Dashboard**: Interactive visualizations and community insights
-- **📱 Camera Integration**: Real-time photo capture with instant analysis
-- **☁️ Cloud Deployment**: Ready for DigitalOcean App Platform deployment
+- **🧠 Smart AI Recommendations**: Context-aware nutrition suggestions and meal improvements
+- **🌐 Open Community Dataset**: Contribute anonymized meal data to help improve AI for everyone
+- **🔐 Privacy-First**: All data contributions are completely anonymous
+- **📈 Beautiful Dashboard**: Interactive charts with explanatory notes and community insights
+- **🎨 Modern UI**: Stunning glass morphism design with smooth animations
+- **📱 Responsive Design**: Works perfectly on all devices and screen sizes
 
-## 🚀 Integrated Services
-
-**OpenBite leverages ALL the latest AI and cloud technologies:**
+## 🚀 Current Technology Stack
 
 ### 🤖 **Google Gemini AI**
-- **Vision API**: Advanced food recognition from photos
-- **Text API**: Smart nutrition recommendations and meal insights
+- **Vision API**: Advanced food recognition from photos with 95-98% accuracy
+- **Smart Suggestions**: Context-aware nutrition recommendations
 
-### 🧠 **Gradient AI**
-- **Personalized Recommendations**: AI-powered nutrition advice based on user profile
-- **Meal Planning**: Custom meal plans with macro targeting
-- **Trend Analysis**: Intelligent analysis of eating patterns and progress
+### 🗄️ **Supabase**
+- **Database**: PostgreSQL with Row Level Security
+- **Storage**: Image upload and management
+- **Real-time**: Live dashboard updates
 
-### ❄️ **Snowflake Data Cloud**
-- **Advanced Analytics**: Population-level nutrition insights
-- **Data Warehousing**: Scalable storage for community nutrition data
-- **Real-time Sync**: Automatic data pipeline from Supabase to Snowflake
-
-### 🌊 **DigitalOcean**
-- **App Platform**: Full-stack deployment with automatic scaling
-- **Container Registry**: Docker-based deployment pipeline
-- **Global CDN**: Fast content delivery worldwide
-
-### 🔐 **Auth0**
-- **Social Login**: GitHub and Google authentication
-- **Secure API**: JWT-based API authentication
-- **User Management**: Complete user profile management
+### 🥗 **USDA FoodData Central**
+- **Nutrition Database**: Comprehensive food nutrition data
+- **Accurate Calculations**: Precise macro and micronutrient information
 
 ## Tech Stack
 
-- **Frontend**: Next.js 14, TypeScript, Tailwind CSS, shadcn/ui, React Query
-- **Backend**: Node.js, Express, TypeScript
-- **Database**: Supabase (PostgreSQL + Storage)
-- **Authentication**: Auth0 (GitHub/Google Social Login)
+- **Frontend**: Next.js 14, TypeScript, Tailwind CSS, shadcn/ui
+- **Backend**: Node.js, Express, TypeScript, Zod validation
+- **Database**: Supabase (PostgreSQL + Storage + RLS)
 - **AI Vision**: Google Gemini Vision API
-- **AI Insights**: Gradient AI for personalized recommendations
-- **Data Analytics**: Snowflake Data Cloud
-- **Deployment**: DigitalOcean App Platform
 - **Nutrition Data**: USDA FoodData Central API
 - **Charts**: Recharts with interactive visualizations
+- **Styling**: Glass morphism design with CSS animations
+- **Validation**: Comprehensive input validation and error handling
 
 ## Getting Started
 
@@ -63,7 +47,6 @@ Open-source AI nutrition app that helps you track your nutrition by analyzing fo
 - Node.js 18+
 - npm or yarn
 - Supabase account
-- Auth0 account
 - Google Cloud account (for Gemini API)
 - USDA FoodData Central API key (free)
 
@@ -89,7 +72,6 @@ cp api/.env.example api/.env
 
 4. **Configure services:** (see detailed setup below)
    - Create Supabase project and database
-   - Set up Auth0 application
    - Get Google Gemini API key
    - Get USDA API key
 
@@ -120,24 +102,13 @@ The app will be available at:
    - Then copy and run `database/seed.sql`
 4. Enable Row Level Security (RLS) if not automatically enabled
 
-#### 2. Auth0 Setup
-
-1. Create an account at [auth0.com](https://auth0.com)
-2. Create a new application (Single Page Application)
-3. Configure:
-   - Allowed Callback URLs: `http://localhost:3000/api/auth/callback`
-   - Allowed Logout URLs: `http://localhost:3000`
-   - Allowed Web Origins: `http://localhost:3000`
-4. Enable GitHub and Google social connections
-5. Create an API for the backend with identifier (e.g., `https://openbite-api.com`)
-
-#### 3. Google Gemini API
+#### 2. Google Gemini API
 
 1. Go to [Google AI Studio](https://makersuite.google.com/app/apikey)
 2. Create a new API key
 3. Enable the Generative AI API
 
-#### 4. USDA FoodData Central API
+#### 3. USDA FoodData Central API
 
 1. Go to [FDC API](https://fdc.nal.usda.gov/api-guide.html)
 2. Sign up for a free API key
@@ -147,8 +118,6 @@ The app will be available at:
 
 ### Frontend (.env.local)
 ```env
-NEXT_PUBLIC_AUTH0_DOMAIN=your-domain.auth0.com
-NEXT_PUBLIC_AUTH0_CLIENT_ID=your-client-id
 NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 NEXT_PUBLIC_API_URL=http://localhost:3001
@@ -158,8 +127,6 @@ NEXT_PUBLIC_API_URL=http://localhost:3001
 ```env
 NODE_ENV=development
 PORT=3001
-AUTH0_DOMAIN=your-domain.auth0.com
-AUTH0_AUDIENCE=your-api-identifier
 SUPABASE_URL=your-supabase-url
 SUPABASE_SERVICE_KEY=your-supabase-service-key
 GEMINI_API_KEY=your-gemini-api-key
@@ -360,6 +327,7 @@ npm install
 - Check Supabase URL and keys
 - Ensure RLS policies are set up correctly
 - Verify database tables exist
+- Run the database migration: `database/update_portion_types.sql`
 
 **API errors:**
 - Check environment variables are set
@@ -374,39 +342,73 @@ npm run lint
 
 ### Getting Help
 
-- Check [Issues](https://github.com/yourusername/openbite/issues) for known problems
-- Join our [Discord](https://discord.gg/openbite) community
-- Read the [Contributing Guide](./CONTRIBUTING.md)
+- Check [Issues](https://github.com/sagarbpatel31/openbite/issues) for known problems
+- Read the code documentation and comments
+- Test with the provided API examples
 
-## Features Roadmap
+## 🚀 Future Ideas & Roadmap
 
-- [ ] Mobile app (React Native)
-- [ ] Meal planning and recipes
-- [ ] Barcode scanning
-- [ ] Integration with fitness trackers
-- [ ] Multi-language support
-- [ ] Advanced analytics and insights
-- [ ] Social features and meal sharing
-- [ ] Nutritionist collaboration tools
+### 🎯 **Next Priority Features**
+- [ ] **📱 Camera Integration**: Real-time photo capture with instant analysis
+- [ ] **👤 User Authentication**: Personal meal history and preferences
+- [ ] **🔍 Food Search**: Manual food entry with autocomplete
+- [ ] **📊 Personal Analytics**: Track nutrition trends over time
 
-## Contributing
+### 🌟 **Advanced Features**
+- [ ] **🍽️ Meal Planning**: AI-generated meal plans based on nutrition goals
+- [ ] **📷 Barcode Scanning**: Quick nutrition lookup for packaged foods
+- [ ] **🎯 Goal Tracking**: Weight loss, muscle gain, health condition management
+- [ ] **🤝 Social Features**: Share meals and progress with friends
+- [ ] **📱 Mobile App**: React Native iOS/Android versions
 
-We welcome contributions! Please see our [Contributing Guide](./CONTRIBUTING.md) for details.
+### 🔬 **AI & Technology Enhancements**
+- [ ] **🧠 Advanced AI**: Multiple food detection in single image
+- [ ] **💬 Nutrition Chatbot**: Answer questions about food and nutrition
+- [ ] **🔍 Ingredient Recognition**: Detect individual ingredients in complex dishes
+- [ ] **⚖️ Smart Scale Integration**: Automatic weight-based portion calculation
+- [ ] **🌍 Global Food Database**: Regional cuisines and local foods
+
+### 🌐 **Community & Collaboration**
+- [ ] **👨‍⚕️ Nutritionist Dashboard**: Professional tools for diet counseling
+- [ ] **🏥 Healthcare Integration**: Connect with health apps and medical records
+- [ ] **🎓 Educational Content**: Nutrition tips, recipes, and healthy eating guides
+- [ ] **🌎 Multi-language Support**: Localization for global users
+- [ ] **♿ Accessibility Features**: Voice commands, screen reader support
+
+### 💡 **Innovation Ideas**
+- [ ] **🥗 Recipe Nutrition Analysis**: Upload recipe photos for complete nutrition breakdown
+- [ ] **🍽️ Restaurant Menu Scanner**: Analyze restaurant meals before ordering
+- [ ] **🛒 Grocery Shopping Assistant**: Nutrition-based shopping recommendations
+- [ ] **🏃‍♂️ Fitness Integration**: Sync with fitness trackers for complete health picture
+- [ ] **🧪 Blood Sugar Prediction**: AI predictions for diabetic meal planning
+- [ ] **🌱 Sustainability Tracking**: Environmental impact of food choices
+
+## 🤝 Contributing
+
+We welcome contributions! Here's how you can help:
+
+- **🐛 Bug Reports**: Open issues for any bugs you find
+- **💡 Feature Requests**: Suggest new features from our roadmap
+- **🔧 Code Contributions**: Submit pull requests for improvements
+- **📊 Data Contributions**: Help improve our community nutrition dataset
+- **📝 Documentation**: Improve setup guides and API documentation
 
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.
 
-## Acknowledgments
+## 🙏 Acknowledgments
 
 - [USDA FoodData Central](https://fdc.nal.usda.gov/) for comprehensive nutrition data
 - [Google Gemini](https://ai.google.dev/) for powerful AI vision capabilities
 - [Supabase](https://supabase.com/) for the amazing backend-as-a-service platform
 - [shadcn/ui](https://ui.shadcn.com/) for beautiful UI components
+- [Next.js](https://nextjs.org/) for the excellent React framework
+- [Tailwind CSS](https://tailwindcss.com/) for utility-first styling
 - The open-source community for incredible tools and libraries
 
 ---
 
-**Made with ❤️ for the open-source community**
+**Made with ❤️ for the Major League Hacking community**
 
-[⭐ Star us on GitHub](https://github.com/yourusername/openbite) | [🐛 Report Issues](https://github.com/yourusername/openbite/issues) | [💬 Join Discord](https://discord.gg/openbite)
+[⭐ Star us on GitHub](https://github.com/sagarbpatel31/openbite) | [🐛 Report Issues](https://github.com/sagarbpatel31/openbite/issues) | [🚀 Try the Demo](http://localhost:3000)

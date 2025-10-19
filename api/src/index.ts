@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import dotenv from 'dotenv';
+import path from 'path';
 
 import analyzeRouter from './routes/analyze';
 import totalsRouter from './routes/totals';
@@ -11,8 +12,10 @@ import publicRouter from './routes/public';
 import snowflakeRouter from './routes/snowflake';
 import gradientRouter from './routes/gradient';
 import statusRouter from './routes/status';
+import mealsRouter from './routes/meals';
 
-dotenv.config();
+// Load environment variables from api/.env
+dotenv.config({ path: path.join(__dirname, '../.env') });
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -34,6 +37,7 @@ app.use('/public', publicRouter);
 app.use('/snowflake', snowflakeRouter);
 app.use('/gradient', gradientRouter);
 app.use('/status', statusRouter);
+app.use('/meals', mealsRouter);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
@@ -47,4 +51,6 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 app.listen(PORT, () => {
   console.log(`🚀 OpenBite API server running on port ${PORT}`);
   console.log(`Environment: ${process.env.NODE_ENV}`);
+  console.log(`Supabase configured: ${process.env.SUPABASE_URL ? 'YES' : 'NO'}`);
+  console.log(`Gemini configured: ${process.env.GEMINI_API_KEY ? 'YES' : 'NO'}`);
 });

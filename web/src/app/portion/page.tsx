@@ -18,6 +18,17 @@ interface SelectedFood {
 }
 
 const PORTION_OPTIONS = [
+  { value: 'palm', label: 'Palm-sized' },
+  { value: 'cup', label: 'Cup' },
+  { value: 'fist', label: 'Fist-sized' },
+  { value: 'thumb', label: 'Thumb-sized' },
+  { value: 'small', label: 'Small serving' },
+  { value: 'large', label: 'Large serving' },
+  { value: 'slice', label: 'Slice/Piece' },
+  { value: 'scoop', label: 'Scoop' },
+];
+
+const PORTION_GUIDE = [
   { value: 'palm', label: 'Palm-sized', description: 'Light: 80g (2.8oz) | Medium: 120g (4.2oz) | Dense: 150g (5.3oz)' },
   { value: 'cup', label: 'Cup', description: 'Light: 60g (2.1oz) | Medium: 150g (5.3oz) | Dense: 200g (7.1oz)' },
   { value: 'fist', label: 'Fist-sized', description: 'Light: 100g (3.5oz) | Medium: 150g (5.3oz) | Dense: 200g (7.1oz)' },
@@ -25,6 +36,7 @@ const PORTION_OPTIONS = [
   { value: 'small', label: 'Small serving', description: 'Light: 50g (1.8oz) | Medium: 75g (2.6oz) | Dense: 100g (3.5oz)' },
   { value: 'large', label: 'Large serving', description: 'Light: 200g (7.1oz) | Medium: 300g (10.6oz) | Dense: 400g (14.1oz)' },
   { value: 'slice', label: 'Slice/Piece', description: 'Light: 30g (1.1oz) | Medium: 50g (1.8oz) | Dense: 80g (2.8oz)' },
+  { value: 'scoop', label: 'Scoop', description: 'Light: 50g (1.8oz) | Medium: 68g (2.4oz) | Dense: 85g (3.0oz)' },
 ];
 
 const DENSITY_CLASSIFICATIONS = {
@@ -54,7 +66,8 @@ const PORTION_WEIGHTS = {
   thumb: { light: 15, medium: 18, dense: 25 },
   small: { light: 50, medium: 75, dense: 100 },
   large: { light: 200, medium: 300, dense: 400 },
-  slice: { light: 30, medium: 50, dense: 80 }
+  slice: { light: 30, medium: 50, dense: 80 },
+  scoop: { light: 50, medium: 68, dense: 85 }
 };
 
 function calculateGrams(portion: string, density: 'light' | 'medium' | 'dense'): number {
@@ -290,12 +303,7 @@ export default function PortionPage() {
                           <SelectContent>
                             {PORTION_OPTIONS.map((option) => (
                               <SelectItem key={option.value} value={option.value}>
-                                <div>
-                                  <div className="font-medium">{option.label}</div>
-                                  <div className="text-xs text-muted-foreground">
-                                    {option.description}
-                                  </div>
-                                </div>
+                                {option.label}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -321,7 +329,7 @@ export default function PortionPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4 text-sm">
-                  {PORTION_OPTIONS.map((option) => (
+                  {PORTION_GUIDE.map((option) => (
                     <div key={option.value} className="space-y-1">
                       <div className="font-medium">
                         {option.label}

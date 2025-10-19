@@ -13,7 +13,7 @@ export default function HomePage() {
       </div>
 
       <div className="grid md:grid-cols-3 gap-6 mb-12">
-        <Card>
+        <Card className="card-glass food-card">
           <CardHeader>
             <CardTitle>📸 AI Food Recognition</CardTitle>
             <CardDescription>
@@ -22,7 +22,7 @@ export default function HomePage() {
           </CardHeader>
         </Card>
 
-        <Card>
+        <Card className="card-glass food-card">
           <CardHeader>
             <CardTitle>🥄 Smart Portions</CardTitle>
             <CardDescription>
@@ -31,7 +31,7 @@ export default function HomePage() {
           </CardHeader>
         </Card>
 
-        <Card>
+        <Card className="card-glass food-card">
           <CardHeader>
             <CardTitle>📊 Nutrition Analysis</CardTitle>
             <CardDescription>
@@ -43,12 +43,12 @@ export default function HomePage() {
 
       <div className="text-center">
         <Link href="/upload">
-          <Button size="lg" className="mr-4">
+          <Button size="lg" className="mr-4 button-gradient text-white">
             Start Tracking
           </Button>
         </Link>
         <Link href="/dashboard">
-          <Button variant="outline" size="lg">
+          <Button variant="outline" size="lg" className="food-card">
             View Dashboard
           </Button>
         </Link>

@@ -8,7 +8,7 @@ export function Navigation() {
   const { user, isLoading } = useUser();
 
   return (
-    <nav className="border-b">
+    <nav className="nav-glass sticky top-0 z-50">
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         <Link href="/" className="text-2xl font-bold text-primary">
           OpenBite
@@ -24,18 +24,26 @@ export function Navigation() {
           <Link href="/dashboard" className="hover:text-primary">
             Dashboard
           </Link>
+          <Link href="/browse" className="hover:text-primary">
+            Browse
+          </Link>
 
           {!isLoading && (
             <>
               {user ? (
-                <div className="flex items-center gap-4">
-                  <span className="text-sm text-muted-foreground">
-                    Welcome, {user.name || user.email}
-                  </span>
-                  <Button asChild variant="outline" size="sm">
-                    <a href="/api/auth/logout">Logout</a>
-                  </Button>
-                </div>
+                <>
+                  <Link href="/history" className="hover:text-primary">
+                    History
+                  </Link>
+                  <div className="flex items-center gap-4">
+                    <span className="text-sm text-muted-foreground">
+                      Welcome, {user.name || user.email}
+                    </span>
+                    <Button asChild variant="outline" size="sm">
+                      <a href="/api/auth/logout">Logout</a>
+                    </Button>
+                  </div>
+                </>
               ) : (
                 <Button asChild size="sm">
                   <a href="/api/auth/login">Login</a>

@@ -10,7 +10,7 @@ const router = Router();
 
 const portionItemSchema = z.object({
   label: z.string().min(1),
-  portion: z.enum(['palm', 'cup', 'fist', 'thumb', 'small', 'large', 'slice']),
+  portion: z.enum(['palm', 'cup', 'fist', 'thumb', 'small', 'large', 'slice', 'scoop']),
   density: z.enum(['light', 'medium', 'dense']),
   grams: z.number().positive()
 });

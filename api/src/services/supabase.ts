@@ -1,26 +1,29 @@
 import { createClient } from '@supabase/supabase-js';
 import { FoodCacheEntry, PortionItem, NutritionData } from '../types';
 
-// Handle missing Supabase credentials gracefully in development
-const supabaseUrl = process.env.SUPABASE_URL || 'https://placeholder.supabase.co';
-const supabaseKey = process.env.SUPABASE_SERVICE_KEY || 'placeholder-key';
+// Create Supabase client with runtime configuration
+export function getSupabaseClient() {
+  const supabaseUrl = process.env.SUPABASE_URL || 'https://placeholder.supabase.co';
+  const supabaseKey = process.env.SUPABASE_SERVICE_KEY || 'placeholder-key';
+  return createClient(supabaseUrl, supabaseKey);
+}
 
-const supabase = createClient(supabaseUrl, supabaseKey);
-
-// Check if Supabase is properly configured
-const isSupabaseConfigured = process.env.SUPABASE_URL &&
-  process.env.SUPABASE_SERVICE_KEY &&
-  process.env.SUPABASE_URL !== 'https://placeholder.supabase.co' &&
-  process.env.SUPABASE_SERVICE_KEY !== 'placeholder-key';
+// Check if Supabase is properly configured (function to evaluate at runtime)
+function isSupabaseConfigured(): boolean {
+  return !!(process.env.SUPABASE_URL &&
+    process.env.SUPABASE_SERVICE_KEY &&
+    process.env.SUPABASE_URL !== 'https://placeholder.supabase.co' &&
+    process.env.SUPABASE_SERVICE_KEY !== 'placeholder-key');
+}
 
 export async function getFoodFromCache(label: string): Promise<FoodCacheEntry | null> {
-  if (!isSupabaseConfigured) {
+  if (!isSupabaseConfigured()) {
     console.log('Supabase not configured, skipping cache lookup');
     return null;
   }
 
   try {
-    const { data, error } = await supabase
+    const { data, error } = await getSupabaseClient()
       .from('foods_cache')
       .select('*')
       .ilike('label', `%${label}%`)
@@ -40,13 +43,13 @@ export async function getFoodFromCache(label: string): Promise<FoodCacheEntry | 
 }
 
 export async function addFoodToCache(food: FoodCacheEntry): Promise<void> {
-  if (!isSupabaseConfigured) {
+  if (!isSupabaseConfigured()) {
     console.log('Supabase not configured, skipping cache storage');
     return;
   }
 
   try {
-    const { error } = await supabase
+    const { error } = await getSupabaseClient()
       .from('foods_cache')
       .upsert(food, { onConflict: 'label' });
 
@@ -63,7 +66,7 @@ export async function contributeToPublicDataset(
   totals: NutritionData,
   timestamp: string
 ): Promise<boolean> {
-  if (!isSupabaseConfigured) {
+  if (!isSupabaseConfigured()) {
     console.log('Supabase not configured, skipping dataset contribution');
     return false;
   }
@@ -80,7 +83,7 @@ export async function contributeToPublicDataset(
     };
 
     // Insert meal record
-    const { data: meal, error: mealError } = await supabase
+    const { data: meal, error: mealError } = await getSupabaseClient()
       .from('meal_items_public')
       .insert(mealData)
       .select('id')
@@ -99,7 +102,7 @@ export async function contributeToPublicDataset(
       grams: item.grams
     }));
 
-    const { error: itemsError } = await supabase
+    const { error: itemsError } = await getSupabaseClient()
       .from('meal_item_details_public')
       .insert(itemsData);
 
@@ -116,62 +119,66 @@ export async function contributeToPublicDataset(
 }
 
 export async function getPublicStats() {
-  if (!isSupabaseConfigured) {
+  if (!isSupabaseConfigured()) {
     console.log('Supabase not configured, returning mock stats');
     return {
       totalItems: 0,
+      uniqueFoodCount: 0,
       topLabels: [],
       calorieDistribution: []
     };
   }
 
   try {
-    // Get total items count
-    const { count: totalItems } = await supabase
+    // Get total meals count
+    const { count: totalItems } = await getSupabaseClient()
       .from('meal_items_public')
       .select('*', { count: 'exact', head: true });
 
-    // Get top food labels
-    const { data: topLabels } = await supabase
+    // Get all food labels to count unique foods and top labels
+    const { data: allLabels } = await getSupabaseClient()
       .from('meal_item_details_public')
-      .select('food_label')
-      .order('created_at', { ascending: false })
-      .limit(1000);
+      .select('food_label');
 
-    // Count food labels
-    const labelCounts = topLabels?.reduce((acc, item) => {
+    // Count food labels and get unique count
+    const labelCounts = allLabels?.reduce((acc, item) => {
       acc[item.food_label] = (acc[item.food_label] || 0) + 1;
       return acc;
     }, {} as Record<string, number>) || {};
 
+    const uniqueFoodCount = Object.keys(labelCounts).length;
+
     const topLabelsList = Object.entries(labelCounts)
       .sort(([, a], [, b]) => b - a)
-      .slice(0, 10)
-      .map(([label, count]) => ({ label, count }));
+      .slice(0, 15)
+      .map(([label, count]) => ({
+        label: label.charAt(0).toUpperCase() + label.slice(1).toLowerCase(),
+        count
+      }));
 
-    // Get calorie distribution
-    const { data: calorieData } = await supabase
+    // Get calorie distribution with better labels
+    const { data: calorieData } = await getSupabaseClient()
       .from('meal_items_public')
       .select('total_calories')
       .not('total_calories', 'is', null);
 
     const calorieRanges = [
-      { range: '0-200', min: 0, max: 200 },
-      { range: '200-400', min: 200, max: 400 },
-      { range: '400-600', min: 400, max: 600 },
-      { range: '600-800', min: 600, max: 800 },
-      { range: '800+', min: 800, max: Infinity }
+      { range: '200-400 cal', min: 200, max: 400 },
+      { range: '400-600 cal', min: 400, max: 600 },
+      { range: '600+ cal', min: 600, max: Infinity }
     ];
 
     const calorieDistribution = calorieRanges.map(range => ({
       range: range.range,
       count: calorieData?.filter(item =>
-        item.total_calories >= range.min && item.total_calories < range.max
+        item.total_calories >= range.min &&
+        (range.max === Infinity ? true : item.total_calories < range.max)
       ).length || 0
     }));
 
     return {
       totalItems: totalItems || 0,
+      uniqueFoodCount,
       topLabels: topLabelsList,
       calorieDistribution
     };
@@ -179,6 +186,7 @@ export async function getPublicStats() {
     console.error('Error fetching public stats:', error);
     return {
       totalItems: 0,
+      uniqueFoodCount: 0,
       topLabels: [],
       calorieDistribution: []
     };

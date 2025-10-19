@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Camera, Upload, Loader2 } from 'lucide-react';
+import { Upload, Loader2, ImageIcon } from 'lucide-react';
 import { analyze } from '@/lib/api';
 import { uploadImage } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
@@ -58,90 +58,6 @@ export default function UploadPage() {
     }
   };
 
-  const handleCameraCapture = async () => {
-    try {
-      setError(null);
-
-      // Check if camera is available
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setError('Camera not available on this device');
-        return;
-      }
-
-      // Get camera stream
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' } // Use back camera if available
-      });
-
-      // Create video element to capture frame
-      const video = document.createElement('video');
-      video.srcObject = stream;
-      video.play();
-
-      // Wait for video to load
-      await new Promise((resolve) => {
-        video.onloadedmetadata = resolve;
-      });
-
-      // Create canvas to capture frame
-      const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-
-      const context = canvas.getContext('2d');
-      context?.drawImage(video, 0, 0);
-
-      // Stop camera stream
-      stream.getTracks().forEach(track => track.stop());
-
-      // Convert to blob
-      canvas.toBlob(async (blob) => {
-        if (!blob) {
-          setError('Failed to capture image');
-          return;
-        }
-
-        // Create file from blob
-        const file = new File([blob], `camera-capture-${Date.now()}.jpg`, {
-          type: 'image/jpeg'
-        });
-
-        // Process the captured image
-        try {
-          setIsUploading(true);
-
-          // Upload to Supabase Storage
-          const imageUrl = await uploadImage(file);
-
-          setIsUploading(false);
-          setIsAnalyzing(true);
-
-          // Analyze the image
-          const result = await analyze(imageUrl);
-
-          // Navigate to portion selection with results
-          const params = new URLSearchParams({
-            imageUrl: imageUrl,
-            candidates: JSON.stringify(result.candidates)
-          });
-
-          router.push(`/portion?${params.toString()}`);
-
-        } catch (err) {
-          setError(err instanceof Error ? err.message : 'Failed to process captured image');
-          setIsUploading(false);
-          setIsAnalyzing(false);
-        }
-      }, 'image/jpeg', 0.9);
-
-    } catch (err) {
-      if (err instanceof Error && err.name === 'NotAllowedError') {
-        setError('Camera permission denied. Please allow camera access and try again.');
-      } else {
-        setError('Failed to access camera. Please try uploading a file instead.');
-      }
-    }
-  };
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -149,52 +65,46 @@ export default function UploadPage() {
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold mb-4">Upload Your Meal</h1>
           <p className="text-muted-foreground">
-            Take a photo or upload an image of your food to get started
+            Upload an image of your food to get detailed nutrition analysis
           </p>
         </div>
 
-        <Card>
+        <Card className="card-glass">
           <CardHeader>
-            <CardTitle>Choose Upload Method</CardTitle>
+            <CardTitle>Upload Your Food Image</CardTitle>
             <CardDescription>
-              Get nutrition analysis by uploading a photo of your meal
+              Upload a photo of your meal to get detailed nutrition analysis
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Camera Capture */}
+            {/* File Upload */}
+            <div className="relative">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileUpload}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                disabled={isUploading || isAnalyzing}
+              />
               <Button
                 variant="outline"
-                className="h-24 flex-col gap-2"
-                onClick={handleCameraCapture}
+                className="h-32 w-full flex-col gap-3 food-card"
                 disabled={isUploading || isAnalyzing}
               >
-                <Camera className="h-6 w-6" />
-                Take Photo
+                {isUploading ? (
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                ) : (
+                  <ImageIcon className="h-8 w-8 text-primary" />
+                )}
+                <div className="text-center">
+                  <div className="font-medium">
+                    {isUploading ? 'Uploading...' : 'Upload Food Image'}
+                  </div>
+                  <div className="text-sm text-muted-foreground mt-1">
+                    Click or drag and drop
+                  </div>
+                </div>
               </Button>
-
-              {/* File Upload */}
-              <div className="relative">
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileUpload}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                  disabled={isUploading || isAnalyzing}
-                />
-                <Button
-                  variant="outline"
-                  className="h-24 w-full flex-col gap-2"
-                  disabled={isUploading || isAnalyzing}
-                >
-                  {isUploading ? (
-                    <Loader2 className="h-6 w-6 animate-spin" />
-                  ) : (
-                    <Upload className="h-6 w-6" />
-                  )}
-                  {isUploading ? 'Uploading...' : 'Upload Image'}
-                </Button>
-              </div>
             </div>
 
             {isAnalyzing && (

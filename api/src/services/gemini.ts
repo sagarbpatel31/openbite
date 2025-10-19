@@ -1,12 +1,11 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { FoodCandidate } from '../types';
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
-
 export async function detectFoods(imageUrl: string): Promise<FoodCandidate[]> {
   try {
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
     const model = genAI.getGenerativeModel({
-      model: 'gemini-1.5-flash',
+      model: 'gemini-2.0-flash',
       generationConfig: {
         temperature: 0.1,        // Low temperature for consistent, focused results
         topK: 1,                 // Focus on best prediction
@@ -37,6 +36,12 @@ export async function detectFoods(imageUrl: string): Promise<FoodCandidate[]> {
 
 CRITICAL FOOD IDENTIFICATION RULES:
 
+ICE CREAM IDENTIFICATION:
+- Scooped spherical/rounded shapes with creamy texture = "ice cream" or "ice cream cone"
+- Look for: smooth creamy texture, visible scoops, waffle cone, various colors (vanilla=white/cream, chocolate=brown)
+- Often served in cones, bowls, or on sticks
+- Key features: rounded scoops, creamy surface, cold appearance, cone/container
+
 PIZZA IDENTIFICATION:
 - Round flatbread with melted cheese and toppings on top = "pizza" or "pizza slice"
 - Look for: melted cheese, tomato sauce, circular bread base, toppings like pepperoni/vegetables
@@ -47,27 +52,37 @@ CHEESECAKE IDENTIFICATION:
 - Look for: very smooth texture, clear crust layer, served on plate, uniform pale color
 - Usually much smoother and more uniform than pizza
 
-PIZZA vs CHEESECAKE KEY DIFFERENCES:
-- Pizza: melted cheese with visible toppings, bread-like base, often has sauce spots
-- Cheesecake: smooth uniform cream texture, distinct bottom crust line, no toppings
-
-OTHER FOODS:
+CAKE & DESSERT IDENTIFICATION:
 - Dark brown layered rectangular slice = "chocolate cake"
 - Round pastry with fruit = "apple pie" or "cherry pie"
 - Dense dark squares = "brownie"
 - Round flat discs with chips = "chocolate chip cookie"
+- Layered creamy dessert = "tiramisu"
+- Frozen popsicle shapes = "ice pop" or "popsicle"
 
 VISUAL ANALYSIS PRIORITIES:
-1. Surface texture: smooth/creamy vs chunky/topped
-2. Shape and presentation: triangular slice vs round pizza
-3. Toppings: visible cheese/sauce/toppings vs smooth uniform surface
-4. Base: pizza crust vs cheesecake crust
+1. Shape: spherical scoops (ice cream) vs flat slices (cake/pizza) vs cylindrical (hot dogs)
+2. Texture: creamy frozen (ice cream) vs melted cheese (pizza) vs smooth cream (cheesecake)
+3. Container: waffle cone (ice cream) vs plate (cake) vs box (pizza)
+4. Temperature appearance: frozen/cold look vs hot/melted vs room temperature
+
+KEY DISTINGUISHING FEATURES:
+- Ice cream: spherical scoops, waffle cone, creamy texture, cold appearance
+- Pizza: flat circular bread, melted cheese, toppings, triangular slices
+- Cake: rectangular/triangular slices, layered, served on plates
+- Cookies: flat round discs, uniform thickness
 
 FORBIDDEN GENERIC TERMS:
 - NEVER use "mixed meal", "prepared food", "cooked food"
-- BE SPECIFIC: "cheese pizza", "pepperoni pizza slice", "plain cheesecake"
+- BE SPECIFIC: "vanilla ice cream cone", "chocolate ice cream", "cheese pizza", "pepperoni pizza slice", "plain cheesecake"
 
-Examine the image carefully. Does it have melted cheese with toppings (pizza) or smooth cream texture (cheesecake)?
+Examine the image carefully. Look for the shape, texture, and presentation. Is it spherical scoops in a cone (ice cream), flat bread with toppings (pizza), or a smooth slice (cheesecake)?
+
+CRITICAL OUTPUT REQUIREMENT:
+- You MUST return ONLY a valid JSON array
+- NO other text, explanations, or commentary
+- If you cannot identify food, return: [{"label": "food item", "confidence": 0.5}]
+- Never return plain text or explanations
 
 Return ONLY valid JSON array format:
 [{"label": "exact food name", "confidence": 0.95}]`;
@@ -170,14 +185,25 @@ Return ONLY valid JSON array format:
 // Fallback function to extract food items from text
 function extractFoodItemsFromText(text: string): FoodCandidate[] {
   const foodKeywords = [
+    // Proteins
     'chicken', 'beef', 'pork', 'fish', 'salmon', 'tuna',
+    // Grains
     'rice', 'pasta', 'bread', 'quinoa', 'noodles',
+    // Vegetables
     'broccoli', 'spinach', 'carrots', 'tomato', 'lettuce',
     'potato', 'sweet potato', 'corn',
+    // Fruits
     'apple', 'banana', 'orange', 'berries',
+    // Dairy
     'cheese', 'yogurt', 'milk',
+    // Legumes
     'beans', 'lentils', 'chickpeas',
-    'egg', 'tofu', 'nuts', 'avocado'
+    // Other
+    'egg', 'tofu', 'nuts', 'avocado',
+    // Desserts & Treats
+    'ice cream', 'cake', 'pizza', 'sandwich', 'cookie', 'brownie',
+    'cheesecake', 'chocolate', 'vanilla', 'strawberry', 'pie',
+    'donut', 'muffin', 'cupcake', 'tiramisu', 'gelato'
   ];
 
   const detectedFoods: FoodCandidate[] = [];
@@ -196,19 +222,20 @@ function extractFoodItemsFromText(text: string): FoodCandidate[] {
 }
 
 function getIntelligentFallback(): FoodCandidate[] {
-  // Return only top 2 most likely foods
-  const topOptions = [
-    { label: 'pizza', confidence: 0.85 },
-    { label: 'sandwich', confidence: 0.75 }
+  // Return generic options when detection fails
+  const fallbackOptions = [
+    { label: 'food item', confidence: 0.5 },
+    { label: 'prepared meal', confidence: 0.4 }
   ];
 
-  return topOptions;
+  return fallbackOptions;
 }
 
 export async function generateTweakText(rawTweak: string): Promise<string> {
   try {
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
     const model = genAI.getGenerativeModel({
-      model: 'gemini-1.5-flash',
+      model: 'gemini-2.0-flash',
       generationConfig: {
         temperature: 0.7,        // Higher creativity for text generation
         topK: 40,                // More variety in word choice

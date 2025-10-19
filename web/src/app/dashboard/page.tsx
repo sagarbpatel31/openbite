@@ -11,6 +11,7 @@ import Link from 'next/link';
 
 interface DashboardStats {
   totalItems: number;
+  uniqueFoodCount: number;
   topLabels: Array<{ label: string; count: number }>;
   calorieDistribution: Array<{ range: string; count: number }>;
 }
@@ -66,67 +67,67 @@ export default function DashboardPage() {
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold mb-4">OpenBite Dashboard</h1>
-          <p className="text-muted-foreground">
-            Community insights from our open nutrition dataset
+          <p className="text-muted-foreground max-w-2xl mx-auto">
+            Community insights from our open nutrition dataset. This data comes from anonymized meal contributions by users worldwide, helping improve nutrition analysis for everyone.
           </p>
         </div>
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card>
+          <Card className="stats-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Meals</CardTitle>
-              <Database className="h-4 w-4 text-muted-foreground" />
+              <Database className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                 {stats?.totalItems.toLocaleString() || 0}
               </div>
               <p className="text-xs text-muted-foreground">
-                Contributed by our community
+                Total meals analyzed by our community
               </p>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="stats-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Food Varieties</CardTitle>
-              <Activity className="h-4 w-4 text-muted-foreground" />
+              <Activity className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
-                {stats?.topLabels.length || 0}+
+              <div className="text-2xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
+                {stats?.uniqueFoodCount || 0}
               </div>
               <p className="text-xs text-muted-foreground">
-                Different foods tracked
+                Unique food types in our database
               </p>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="stats-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Most Popular</CardTitle>
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+              <TrendingUp className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
-                {stats?.topLabels[0]?.label || 'N/A'}
+              <div className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
+                {stats?.topLabels[0]?.label || 'None yet'}
               </div>
               <p className="text-xs text-muted-foreground">
-                {stats?.topLabels[0]?.count || 0} times tracked
+                Tracked {stats?.topLabels[0]?.count || 0} times this month
               </p>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="stats-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Community</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
+              <Users className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">Open Source</div>
+              <div className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Open Source</div>
               <p className="text-xs text-muted-foreground">
-                Anonymous & privacy-first
+                Built by the community, for everyone
               </p>
             </CardContent>
           </Card>
@@ -134,11 +135,11 @@ export default function DashboardPage() {
 
         <div className="grid md:grid-cols-2 gap-8">
           {/* Top Foods Chart */}
-          <Card>
+          <Card className="card-glass">
             <CardHeader>
               <CardTitle>Most Tracked Foods</CardTitle>
               <CardDescription>
-                Top 10 foods in our community dataset
+                Top 10 foods in our community dataset. This shows what foods are most commonly photographed and analyzed by our users, helping improve AI recognition accuracy.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -172,11 +173,11 @@ export default function DashboardPage() {
           </Card>
 
           {/* Calorie Distribution */}
-          <Card>
+          <Card className="card-glass">
             <CardHeader>
-              <CardTitle>Meal Calorie Distribution</CardTitle>
+              <CardTitle>Meal Calorie Ranges</CardTitle>
               <CardDescription>
-                How calories are distributed across meals
+                Distribution of meals by calorie content. This shows healthy eating patterns in our community and helps identify typical meal sizes.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -216,7 +217,7 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle>Community Favorites</CardTitle>
             <CardDescription>
-              Foods most frequently tracked by our users
+              Foods most frequently tracked by our users. This ranking helps improve our nutrition database and AI recognition for popular foods.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -253,6 +254,11 @@ export default function DashboardPage() {
               <Link href="/upload">
                 <Button size="lg">
                   Track Your Next Meal
+                </Button>
+              </Link>
+              <Link href="/browse">
+                <Button variant="outline" size="lg">
+                  Browse Community Meals
                 </Button>
               </Link>
               <Button variant="outline" size="lg" asChild>

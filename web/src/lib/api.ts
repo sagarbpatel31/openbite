@@ -123,6 +123,7 @@ export async function contribute(payload: ContributePayload): Promise<{
 
 export async function getDashboardStats(): Promise<{
   totalItems: number;
+  uniqueFoodCount: number;
   topLabels: Array<{ label: string; count: number }>;
   calorieDistribution: Array<{ range: string; count: number }>;
 }> {
